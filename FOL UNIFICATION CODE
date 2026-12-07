@@ -1,0 +1,95 @@
+print("Dhrithi.M USN:1WA24CS110")
+def is_variable(x):
+    """A variable starts with '?'."""
+    return isinstance(x, str) and x.startswith('?')
+
+
+def occurs_check(var, expr):
+    """Check whether a variable occurs in an expression."""
+    if var == expr:
+        return True
+
+    if isinstance(expr, tuple):
+        return any(occurs_check(var, arg) for arg in expr)
+
+    return False
+
+
+def apply_substitution(expr, subst):
+    """Apply substitutions to an expression."""
+    if isinstance(expr, str):
+        while expr in subst:
+            expr = subst[expr]
+        return expr
+
+    if isinstance(expr, tuple):
+        return tuple(apply_substitution(arg, subst) for arg in expr)
+
+    return expr
+
+
+def unify(x, y, subst=None):
+    """Unification algorithm."""
+
+    if subst is None:
+        subst = {}
+
+    x = apply_substitution(x, subst)
+    y = apply_substitution(y, subst)
+
+ 
+    if x == y:
+        return subst
+
+   
+    if is_variable(x):
+        if occurs_check(x, y):
+            return None
+
+        subst[x] = y
+        return subst
+
+   
+    if is_variable(y):
+        if occurs_check(y, x):
+            return None
+
+        subst[y] = x
+        return subst
+
+    if not isinstance(x, tuple) or not isinstance(y, tuple):
+        return None
+
+    if x[0] != y[0]:
+        return None
+
+    
+    if len(x) != len(y):
+        return None
+
+    
+    for i in range(1, len(x)):
+        result = unify(x[i], y[i], subst)
+
+        if result is None:
+            return None
+
+        subst = result
+
+  
+    return subst
+
+
+
+print("UNIFICATION ALGORITHM")
+
+T1 = ('P', '?x', 'a')
+T2 = ('P', 'b', '?y')
+
+result = unify(T1, T2)
+
+if result is None:
+    print("Unification Failed")
+else:
+    print("Unification Successful")
+    print("Substitution Set:", result)
